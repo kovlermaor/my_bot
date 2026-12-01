@@ -3,7 +3,4 @@
 
     <xacro:include filename="robot_core.xacro" />
 
-    <!-- Example link -->
-    <link name="base_link"></link>
-
 </robot>
