@@ -41,9 +41,18 @@ def generate_launch_description():
                                    '-z', '0.1'],
                         output='screen')
 
-    # Bridge the simulation clock from Gazebo to ROS, so use_sim_time works
+    # Bridge topics between Gazebo and ROS:
+    #   /clock        Gazebo -> ROS  (so use_sim_time works)
+    #   /cmd_vel      ROS -> Gazebo  (drive commands)
+    #   /odom, /tf    Gazebo -> ROS  (where the robot thinks it is)
+    #   /joint_states Gazebo -> ROS  (wheel positions, so the wheels turn in RViz)
     clock_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
-                        arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
+                        arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+                                   '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+                                   '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+                                   '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+                                   '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model'],
+                        parameters=[{'use_sim_time': True}],
                         output='screen')
 
     # Move the Gazebo camera to the robot a few seconds after start (extra, not in the video)

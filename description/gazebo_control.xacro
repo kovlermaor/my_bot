@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Jazzy / new Gazebo version of the video's libgazebo_ros_diffdrive.so -->
+    <gazebo>
+        <plugin name="gz::sim::systems::DiffDrive" filename="gz-sim-diff-drive-system">
+
+            <!-- Wheel Information -->
+            <left_joint>left_wheel_joint</left_joint>
+            <right_joint>right_wheel_joint</right_joint>
+            <wheel_separation>0.35</wheel_separation>
+            <wheel_radius>0.05</wheel_radius>   <!-- video: wheel_diameter 0.1 -->
+
+
+            <!-- Limits -->
+            <max_linear_acceleration>10.0</max_linear_acceleration>
+
+
+            <!-- Input -->
+            <topic>/cmd_vel</topic>
+
+            <!-- Output -->
+            <frame_id>odom</frame_id>
+            <child_frame_id>base_link</child_frame_id>
+            <odom_topic>/odom</odom_topic>
+            <tf_topic>/tf</tf_topic>
+            <odom_publish_frequency>30</odom_publish_frequency>
+
+        </plugin>
+
+        <!-- Publishes wheel joint positions (video: publish_wheel_tf) -->
+        <plugin name="gz::sim::systems::JointStatePublisher" filename="gz-sim-joint-state-publisher-system">
+            <topic>/joint_states</topic>
+        </plugin>
+    </gazebo>
+
+</robot>
