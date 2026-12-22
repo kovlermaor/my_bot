@@ -4,8 +4,9 @@ from ament_index_python.packages import get_package_share_directory
 
 
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, ExecuteProcess, TimerAction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 
 from launch_ros.actions import Node
 
@@ -25,12 +26,21 @@ def generate_launch_description():
                 )]), launch_arguments={'use_sim_time': 'true'}.items()
     )
 
+    # Which world to open. The default is our own world, with walls and obstacles.
+    # For an empty world, add world:=empty.sdf to the launch command.
+    world = LaunchConfiguration('world')
+    world_arg = DeclareLaunchArgument(
+        'world',
+        default_value=os.path.join(
+            get_package_share_directory(package_name), 'worlds', 'obstacles.world'),
+        description='World file to open in Gazebo')
+
     # Include the Gazebo launch file, provided by the ros_gz_sim package
     # (Jazzy uses the new Gazebo, so this replaces gazebo_ros/gazebo.launch.py from the video)
     gazebo = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')]),
-                launch_arguments={'gz_args': '-r empty.sdf', 'on_exit_shutdown': 'true'}.items()
+                launch_arguments={'gz_args': ['-r ', world], 'on_exit_shutdown': 'true'}.items()
              )
 
     # Run the spawner node from the ros_gz_sim package (replaces gazebo_ros spawn_entity.py).
@@ -46,12 +56,14 @@ def generate_launch_description():
     #   /cmd_vel      ROS -> Gazebo  (drive commands)
     #   /odom, /tf    Gazebo -> ROS  (where the robot thinks it is)
     #   /joint_states Gazebo -> ROS  (wheel positions, so the wheels turn in RViz)
+    #   /scan         Gazebo -> ROS  (the lidar's distance measurements)
     clock_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
                         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
                                    '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
                                    '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
                                    '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
-                                   '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model'],
+                                   '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+                                   '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'],
                         parameters=[{'use_sim_time': True}],
                         output='screen')
 
@@ -66,6 +78,7 @@ def generate_launch_description():
 
     # Launch them all!
     return LaunchDescription([
+        world_arg,
         rsp,
         gazebo,
         spawn_entity,
