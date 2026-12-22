@@ -1,0 +1,7 @@
+# VS Code settings of this computer
+.vscode/
+
+# colcon output (run colcon build from ~/robot_ws, not from here)
+/build/
+/install/
+/log/
