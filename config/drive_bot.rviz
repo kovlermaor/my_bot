@@ -26,6 +26,12 @@ Visualization Manager:
       Size (m): 0.05
       Color Transformer: FlatColor
       Color: 255; 0; 0
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: Camera image
+      Topic:
+        Value: /camera/image_raw
+        Reliability Policy: Best Effort
   Global Options:
     Fixed Frame: odom
   Tools:

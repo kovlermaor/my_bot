@@ -35,12 +35,16 @@ def generate_launch_description():
             get_package_share_directory(package_name), 'worlds', 'obstacles.world'),
         description='World file to open in Gazebo')
 
+    # Gazebo window layout: the standard one, plus a panel with the robot's camera picture
+    gui_config = os.path.join(
+        get_package_share_directory(package_name), 'config', 'gazebo_gui.config')
+
     # Include the Gazebo launch file, provided by the ros_gz_sim package
     # (Jazzy uses the new Gazebo, so this replaces gazebo_ros/gazebo.launch.py from the video)
     gazebo = IncludeLaunchDescription(
                 PythonLaunchDescriptionSource([os.path.join(
                     get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')]),
-                launch_arguments={'gz_args': ['-r ', world], 'on_exit_shutdown': 'true'}.items()
+                launch_arguments={'gz_args': ['-r --gui-config ', gui_config, ' ', world], 'on_exit_shutdown': 'true'}.items()
              )
 
     # Run the spawner node from the ros_gz_sim package (replaces gazebo_ros spawn_entity.py).
@@ -57,13 +61,16 @@ def generate_launch_description():
     #   /odom, /tf    Gazebo -> ROS  (where the robot thinks it is)
     #   /joint_states Gazebo -> ROS  (wheel positions, so the wheels turn in RViz)
     #   /scan         Gazebo -> ROS  (the lidar's distance measurements)
+    #   /camera/...   Gazebo -> ROS  (the camera's picture and its settings)
     clock_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
                         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
                                    '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
                                    '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
                                    '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
                                    '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
-                                   '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'],
+                                   '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+                                   '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+                                   '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'],
                         parameters=[{'use_sim_time': True}],
                         output='screen')
 
