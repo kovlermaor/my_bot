@@ -61,7 +61,9 @@ def generate_launch_description():
     #   /odom, /tf    Gazebo -> ROS  (where the robot thinks it is)
     #   /joint_states Gazebo -> ROS  (wheel positions, so the wheels turn in RViz)
     #   /scan         Gazebo -> ROS  (the lidar's distance measurements)
-    #   /camera/...   Gazebo -> ROS  (the camera's picture and its settings)
+    #   /camera/...   Gazebo -> ROS  (the camera's color picture, depth picture and settings)
+    # Gazebo calls the color picture /camera/image. The remapping renames it to
+    # /camera/image_raw in ROS, the same name the regular camera used.
     clock_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
                         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
                                    '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
@@ -69,9 +71,22 @@ def generate_launch_description():
                                    '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
                                    '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
                                    '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
-                                   '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
-                                   '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'],
+                                   '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
+                                   '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+                                   '/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image'],
+                        remappings=[('/camera/image', '/camera/image_raw')],
                         parameters=[{'use_sim_time': True}],
+                        output='screen')
+
+    # A separate bridge for the depth camera's 3D points.
+    # Gazebo measures the points with x pointing forward, like camera_link, but labels them
+    # camera_link_optical (where z points forward). override_frame_id fixes the label.
+    # Without it, the points would show up rotated in RViz.
+    points_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
+                        name='points_bridge',
+                        arguments=['/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'],
+                        parameters=[{'use_sim_time': True,
+                                     'override_frame_id': 'camera_link'}],
                         output='screen')
 
     # Move the Gazebo camera to the robot a few seconds after start (extra, not in the video)
@@ -90,5 +105,6 @@ def generate_launch_description():
         gazebo,
         spawn_entity,
         clock_bridge,
+        points_bridge,
         camera_to_robot,
     ])

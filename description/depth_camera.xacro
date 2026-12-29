@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" >
+    <joint name="camera_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="camera_link"/>
+        <origin xyz="0.305 0 0.08" rpy="0 0 0" />
+    </joint>
+
+    <link name="camera_link">
+          <visual>
+            <geometry>
+                <box size="0.010 0.03 0.03"/>
+            </geometry>
+            <material name="red"/>
+        </visual>
+    </link>
+
+    <joint name="camera_optical_joint" type="fixed">
+        <parent link="camera_link"/>
+        <child link="camera_link_optical"/>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+    </joint>
+
+    <link name="camera_link_optical">
+    </link>
+
+    
+    <gazebo reference="camera_link">
+        <material>Gazebo/Red</material>
+
+        <!-- Depth camera, Jazzy / new Gazebo version.
+             "rgbd_camera" = a regular color picture (RGB) + Depth, from one sensor.
+             <topic> is only the start of the name. Gazebo adds the endings itself:
+               camera/image         the color picture
+               camera/depth_image   the distance of every pixel, in meters
+               camera/points        the same distances as 3D points (a point cloud)
+               camera/camera_info   the camera's settings
+             The bridge in launch_sim.launch.py passes them to ROS. -->
+        <sensor name="depth_camera" type="rgbd_camera">
+            <pose> 0 0 0 0 0 0 </pose>
+            <visualize>true</visualize>
+            <update_rate>5</update_rate>
+            <topic>camera</topic>
+            <gz_frame_id>camera_link_optical</gz_frame_id>
+            <camera>
+                <horizontal_fov>1.089</horizontal_fov>
+                <!-- Half the size of the regular camera, and 5 pictures a second instead of 10,
+                     because 3D points are heavy for a computer without a graphics card -->
+                <image>
+                    <format>R8G8B8</format>
+                    <width>320</width>
+                    <height>240</height>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>8.0</far>
+                </clip>
+            </camera>
+
+        </sensor> 
+    </gazebo>
+
+
+</robot>

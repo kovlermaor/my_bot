@@ -31,7 +31,26 @@ Visualization Manager:
       Name: Camera image
       Topic:
         Value: /camera/image_raw
-        Reliability Policy: Best Effort
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: Depth image
+      # Black = close, white = 4 meters or more
+      Normalize Range: false
+      Min Value: 0
+      Max Value: 4
+      Topic:
+        Value: /camera/depth_image
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: Depth points
+      Topic:
+        Value: /camera/points
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: RGB8
   Global Options:
     Fixed Frame: odom
   Tools:
